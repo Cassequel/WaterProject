@@ -16,12 +16,16 @@ namespace WaterProject.API.Controllers
         }
 
         [HttpGet("AllProjects")]
-        public IEnumerable<Project> GetProjects()
+        public IActionResult GetProjects(int pageSize = 5, int pageNum = 1)
         {
+            var totalNumProjects = _waterContext.Projects.Count();
 
-            var something = _waterContext.Projects.ToList();
+            var projects = _waterContext.Projects
+                .Skip((pageNum - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
 
-            return something;
+            return Ok(new { projects, totalNumProjects });
         }
 
         [HttpGet("FunctionalProjects")]
