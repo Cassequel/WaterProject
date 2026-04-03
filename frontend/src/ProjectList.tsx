@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Project } from './types/Project';
 
-function ProjectList() {
+function ProjectList({selectedCategories}: {selectedCategories: string[]}) {
     const [projects, setProjects] = useState<Project[]>([]);
     const [pageSize, setPageSize] = useState<number>(10);
     const [pageNum, setPageNum] = useState<number>(1);
@@ -10,7 +10,9 @@ function ProjectList() {
 
     useEffect(() => {
         const fetchProjecst = async () => {
-            const response = await fetch(`https://localhost:5000/api/Water/AllProjects?pageSize=${pageSize}&pageNum=${pageNum}`);
+            const categoryParams = selectedCategories.map((cat) => `projectTypes=${encodeURIComponent(cat)}`)
+            .join('&');
+            const response = await fetch(`https://localhost:5000/api/Water/AllProjects?pageSize=${pageSize}&pageNum=${pageNum}${selectedCategories.length ? `&${categoryParams }` : ''}`);
             const data = await response.json();
             setProjects(data.projects);
             setTotalItems(data.totalNumProjects);
@@ -18,12 +20,10 @@ function ProjectList() {
 
         };
         fetchProjecst();
-    }, [pageSize, pageNum, totalItems])
+    }, [pageSize, pageNum, totalItems, selectedCategories])
 
     return (
         <>
-            <h1>Project List</h1>
-            <br />
             {projects.map((p) => (
                 <div id="projectCard" className="card">
                     <h3 className='card-title'>{p.projectName}</h3>
