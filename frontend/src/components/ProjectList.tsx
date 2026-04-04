@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
-import type { Project } from './types/Project';
+import { useNavigate } from 'react-router-dom';
+import type { Project } from '../types/Project';
 
 function ProjectList({selectedCategories}: {selectedCategories: string[]}) {
+    const navigate = useNavigate();
     const [projects, setProjects] = useState<Project[]>([]);
     const [pageSize, setPageSize] = useState<number>(10);
     const [pageNum, setPageNum] = useState<number>(1);
@@ -35,6 +37,11 @@ function ProjectList({selectedCategories}: {selectedCategories: string[]}) {
                             <li><strong>Phase:</strong> {p.projectPhase}</li>
                             <li><strong>Functionality Status:</strong> {p.projectFunctionalityStatus}</li>
                         </ul>
+                        <button 
+                        className='btn btn-primary'
+                        onClick={() => navigate(`/donate/${p.projectName}/${p.projectId}`)}>
+                            Donate
+                        </button>
                     </div>
                 </div>
             ))}

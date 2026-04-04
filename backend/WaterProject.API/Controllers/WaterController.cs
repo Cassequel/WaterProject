@@ -23,7 +23,7 @@ namespace WaterProject.API.Controllers
 
             if (projectTypes != null && projectTypes.Any())
             {
-                query = query.Where(p => projectTypes.Contains(p.ProjectType));
+                query = query.Where(p => p.ProjectType != null && projectTypes.Contains(p.ProjectType));
             }
 
             var totalNumProjects = query.Count();
