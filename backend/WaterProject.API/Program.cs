@@ -16,7 +16,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("Allow-React-App", policy =>
     {
-        policy.WithOrigins("http://localhost:3000")
+        policy.WithOrigins("http://localhost:3000", "https://black-ocean-065851d03.1.azurestaticapps.net")
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
