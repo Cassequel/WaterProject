@@ -1,0 +1,4 @@
+{
+    "appService.defaultWebAppToDeploy": "/subscriptions/2f4bde64-66c3-4450-bf9c-da0922c0b4b1/resourceGroups/appsvc_windows_francecentral/providers/Microsoft.Web/sites/WaterProjectBackend",
+    "appService.deploySubpath": "backend\\WaterProject.API\\publish"
+}

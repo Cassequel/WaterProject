@@ -1,31 +1,47 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Project } from '../types/Project';
+import { fetchProjects } from '../api/ProjectsApi';
+import Pagination from './Pagination';
 
 function ProjectList({selectedCategories}: {selectedCategories: string[]}) {
     const navigate = useNavigate();
     const [projects, setProjects] = useState<Project[]>([]);
     const [pageSize, setPageSize] = useState<number>(10);
     const [pageNum, setPageNum] = useState<number>(1);
-    const [totalItems, setTotalItems] = useState<number>(0);
     const [totalPages, setTotalPages] = useState<number>(0);
+    const [error, setError] = useState<string | null>(null);
+    const [loading, setLoading] = useState<boolean>(false);
 
     useEffect(() => {
-        const fetchProjecst = async () => {
-            const categoryParams = selectedCategories.map((cat) => `projectTypes=${encodeURIComponent(cat)}`)
-            .join('&');
-            const response = await fetch(`https://localhost:5000/api/Water/AllProjects?pageSize=${pageSize}&pageNum=${pageNum}${selectedCategories.length ? `&${categoryParams }` : ''}`);
-            const data = await response.json();
-            setProjects(data.projects);
-            setTotalItems(data.totalNumProjects);
-            setTotalPages(Math.ceil(totalItems / pageSize));
+        const loadProjects = async () => {
+            try{
+                setLoading(true);
+                const data = await fetchProjects(pageSize, pageNum, selectedCategories);
+
+                setProjects(data.projects);
+                setTotalPages(Math.ceil(data.totalNumProjects / pageSize));
+            } catch (error) {
+                setError((error as Error).message);
+            } finally {
+                setLoading(false);
+            }
 
         };
-        fetchProjecst();
-    }, [pageSize, pageNum, totalItems, selectedCategories])
+        loadProjects();
+    }, [pageSize, pageNum, selectedCategories])
+
+    if (loading) {
+        return <div>Loading projects...</div>;
+    }
+
+    if (error) {
+        return <div className='alert alert-danger'>Error: {error}</div>;
+    }
 
     return (
         <>
+        <div>
             {projects.map((p) => (
                 <div id="projectCard" className="card">
                     <h3 className='card-title'>{p.projectName}</h3>
@@ -45,38 +61,15 @@ function ProjectList({selectedCategories}: {selectedCategories: string[]}) {
                     </div>
                 </div>
             ))}
-
-            <div style={{ display: 'flex', gap: '6px', alignItems: 'center', marginTop: '12px' }}>
-                <button className='btn btn-outline-secondary btn-sm' onClick={() => setPageNum(pageNum - 1)} disabled={pageNum === 1}>
-                    &laquo; Prev
-                </button>
-                {
-                    [...Array(totalPages)].map((_, i) => (
-                        <button
-                            key={i}
-                            className={`btn btn-sm ${pageNum === i + 1 ? 'btn-primary' : 'btn-outline-primary'}`}
-                            onClick={() => setPageNum(i + 1)}
-                        >
-                            {i + 1}
-                        </button>
-                    ))
-                }
-                <button className='btn btn-outline-secondary btn-sm' onClick={() => setPageNum(pageNum + 1)} disabled={pageNum === totalPages}>
-                    Next &raquo;
-                </button>
-            </div>
-            <br />
-            <label>
-                Results per page:
-                <select value={pageSize} onChange={(e) => {
-                    setPageSize(Number(e.target.value));
-                    setPageNum(1);
-                }}>
-                    <option value="5">5</option>
-                    <option value="10">10</option>
-                    <option value="20">20</option>
-                </select>
-            </label>
+            <Pagination
+                currentPage={pageNum}
+                totalPages={totalPages}
+                pageSize={pageSize}
+                onPageChange={(newPage) => setPageNum(newPage)}
+                onPageSizeChange={(newPageSize) => setPageSize(newPageSize)}
+            />
+        </div>
+            
         </>
     );
 }
