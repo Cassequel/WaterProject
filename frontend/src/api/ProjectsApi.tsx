@@ -31,7 +31,7 @@ export const fetchProjects = async (
 
 export const addProject = async (newProject: Project): Promise<Project> => {
     try {
-        const response = await fetch(`${API_URL}AddProject`, {
+        const response = await fetch(`${API_URL}/AddProject`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -50,7 +50,7 @@ export const addProject = async (newProject: Project): Promise<Project> => {
 
 export const updateProject = async (projectId: number, updatedProject: Project): Promise<Project> => {
     try {
-        const response = await fetch(`${API_URL}UpdateProject/${projectId}`, {
+        const response = await fetch(`${API_URL}/UpdateProject/${projectId}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
@@ -70,7 +70,7 @@ export const updateProject = async (projectId: number, updatedProject: Project):
 
 export const deleteProject = async (projectId: number): Promise<void> => {
     try {
-        const response = await fetch(`${API_URL}DeleteProject/${projectId}`,
+        const response = await fetch(`${API_URL}/DeleteProject/${projectId}`,
             {
                 method: 'DELETE'
             }
